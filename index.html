@@ -1,0 +1,461 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cybercriminology Primer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout concept: a case-file binder. A left label rail names each part, the right column holds the lesson; case files use mono stamps for date, sector and vector. */
+:root {
+  --bg: #EDF0F4;
+  --surface: #F8FAFC;
+  --fg: #14202E;
+  --muted: #4B5B6E;
+  --line: #CBD3DD;
+  --accent: #1D5C8A;
+  --accent-ink: #FFFFFF;
+  --alert: #B3420F;
+  --alert-bg: #FBE9DF;
+  --ok: #1F6B4A;
+  --ok-bg: #E1F2EA;
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1620; --surface: #16212E; --fg: #E4EAF1; --muted: #9AA9BA; --line: #2A3849;
+    --accent: #74B7E6; --accent-ink: #0E1620; --alert: #F2A271; --alert-bg: #3A2418;
+    --ok: #7FD0A6; --ok-bg: #16322A; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1620; --surface: #16212E; --fg: #E4EAF1; --muted: #9AA9BA; --line: #2A3849;
+  --accent: #74B7E6; --accent-ink: #0E1620; --alert: #F2A271; --alert-bg: #3A2418;
+  --ok: #7FD0A6; --ok-bg: #16322A; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.6;
+  padding-block: 2.5rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 3.5rem; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; max-width: 18ch; }
+h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.1rem; font-weight: 500; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--accent); }
+.mono { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+header { display: flex; flex-direction: column; gap: 1.25rem; }
+.lead { font-size: 1.15rem; color: var(--fg); max-width: 60ch; }
+.lead em { font-style: normal; font-weight: 600; }
+.disciplines { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; margin: 0; list-style: none; }
+.disciplines li { font-family: var(--font-mono); font-size: 0.78rem; border: 1px solid var(--line); background: var(--surface); padding: 0.25rem 0.6rem; border-radius: 4px; }
+
+section.part { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1.5rem 2rem; }
+.rail { padding-top: 0.45rem; }
+.rail .mono { display: block; }
+.body { display: flex; flex-direction: column; gap: 1.25rem; min-width: 0; }
+@media (max-width: 760px) { section.part { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; } .rail { padding-top: 0; } }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tab {
+  font: inherit; font-weight: 500; font-size: 0.95rem; cursor: pointer;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+  padding: 0.5rem 0.9rem; border-radius: 6px;
+}
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.25rem 1.4rem; display: flex; flex-direction: column; gap: 0.8rem; min-width: 0; }
+.panel .q { font-family: var(--font-display); font-size: 1.2rem; font-weight: 500; max-width: 40ch; }
+
+/* routine activity switches */
+.switches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+@media (max-width: 760px) { .switches { grid-template-columns: minmax(0, 1fr); } }
+.sw {
+  font: inherit; text-align: left; cursor: pointer; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.35rem;
+}
+.sw .state { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.sw .name { font-weight: 600; }
+.sw[aria-checked="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sw[aria-checked="true"] .state { color: var(--accent); }
+.outcome { border-radius: 8px; padding: 1rem 1.2rem; border: 1px solid var(--line); font-weight: 500; }
+.outcome.bad { background: var(--alert-bg); border-color: var(--alert); color: var(--fg); }
+.outcome.good { background: var(--ok-bg); border-color: var(--ok); color: var(--fg); }
+.outcome .mono { display: block; margin-bottom: 0.2rem; }
+.outcome.bad .mono { color: var(--alert); }
+.outcome.good .mono { color: var(--ok); }
+
+/* human factor list */
+.factors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); }
+@media (max-width: 760px) { .factors { grid-template-columns: minmax(0, 1fr); } }
+.factor { padding: 1rem 1.25rem 1.1rem 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
+.factor h3 { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: baseline; }
+.factor .seen { font-family: var(--font-mono); font-size: 0.72rem; color: var(--alert); letter-spacing: 0.05em; text-transform: uppercase; }
+.factor p { color: var(--muted); font-size: 0.95rem; }
+.callout { border-left: 3px solid var(--accent); padding: 0.2rem 0 0.2rem 1rem; }
+.callout p { max-width: 62ch; }
+
+/* case files */
+.casetabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+@media (max-width: 760px) { .casetabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.casetab {
+  font: inherit; text-align: left; cursor: pointer; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 0.65rem 0.8rem; display: flex; flex-direction: column; gap: 0.1rem;
+}
+.casetab .mono { font-size: 0.7rem; }
+.casetab .nm { font-weight: 600; font-family: var(--font-display); }
+.casetab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.casetab[aria-selected="true"] .mono { color: var(--accent-ink); opacity: 0.85; }
+.stamp { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
+.stamp span { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.stamp span b { color: var(--fg); font-weight: 500; }
+.casehead { display: flex; flex-direction: column; gap: 0.5rem; }
+.casehead h3 { font-size: 1.5rem; font-weight: 700; }
+.chain { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.chain li {
+  display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.75rem;
+  padding: 0.7rem 0.8rem; border-left: 3px solid var(--line); margin-left: 0.6rem;
+}
+.chain li .n { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); padding-top: 0.15rem; }
+.chain li .tag { display: none; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--alert); margin-top: 0.2rem; }
+.chain.revealed li.human { border-left-color: var(--alert); background: var(--alert-bg); }
+.chain.revealed li.human .tag { display: block; }
+.prompt { color: var(--muted); font-size: 0.95rem; }
+.btn {
+  font: inherit; font-weight: 600; cursor: pointer; align-self: flex-start;
+  background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 0.55rem 1rem;
+}
+.btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.twocol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 760px) { .twocol { grid-template-columns: minmax(0, 1fr); } }
+.twocol > div { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; }
+.twocol ul { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
+.rat { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.4rem 1rem; margin: 0; }
+.rat dt { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); padding-top: 0.2rem; }
+.rat dd { margin: 0; }
+.rat dd.gap { color: var(--alert); font-weight: 500; }
+@media (max-width: 520px) { .rat { grid-template-columns: minmax(0, 1fr); } .rat dd { margin-bottom: 0.5rem; } }
+.discuss { border: 1px dashed var(--line); border-radius: 8px; padding: 0.9rem 1.1rem; }
+.discuss .mono { display: block; margin-bottom: 0.2rem; }
+
+/* quiz */
+.quiz { display: flex; flex-direction: column; gap: 1rem; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 1.1rem 1.3rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.qcard p.qq { font-weight: 600; }
+.opts { display: flex; flex-direction: column; gap: 0.5rem; }
+.opt {
+  font: inherit; text-align: left; cursor: pointer; color: var(--fg);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 0.6rem 0.8rem;
+}
+.opt.right { background: var(--ok-bg); border-color: var(--ok); }
+.opt.wrong { background: var(--alert-bg); border-color: var(--alert); }
+.feedback { font-size: 0.95rem; color: var(--muted); min-height: 1.2em; }
+
+.sources { font-size: 0.9rem; color: var(--muted); }
+.sources ul { margin: 0.5rem 0 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.25rem; }
+.sources li { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: no-preference) { .tab, .casetab, .sw, .opt { transition: background-color 0.15s, border-color 0.15s; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="mono">Intro module &middot; Criminology of cyberspace</span>
+    <h1>Crime online, studied as crime.</h1>
+    <p class="lead"><em>Cybercriminology</em> is the study of crime that happens in or through cyberspace: who commits it, who suffers it, how online environments create opportunity, and what actually reduces harm. The term is usually credited to K. Jaishankar, who introduced it in 2007 and later proposed Space Transition Theory.</p>
+    <ul class="disciplines" aria-label="Disciplines it draws on">
+      <li>criminology</li><li>psychology</li><li>sociology</li><li>computer science</li><li>law</li>
+    </ul>
+  </header>
+
+  <section class="part" id="field">
+    <div class="rail"><span class="mono">Part 1<br>The field</span></div>
+    <div class="body">
+      <h2>Four questions the field keeps asking</h2>
+      <div class="tabs" role="tablist" aria-label="Core questions" id="fieldTabs"></div>
+      <div class="panel" id="fieldPanel" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="part" id="theory">
+    <div class="rail"><span class="mono">Part 2<br>A theory to use</span></div>
+    <div class="body">
+      <h2>Routine Activity Theory: three things have to meet</h2>
+      <p>Cohen and Felson (1979) argued that a crime needs a motivated offender, a suitable target and no capable guardian, all at once. Online, the guardian is a control or a person: multifactor authentication, a verification step, a monitoring team. Flip the switches and watch what changes.</p>
+      <div class="switches" id="switches"></div>
+      <div class="outcome bad" id="outcome" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="part" id="human">
+    <div class="rail"><span class="mono">Part 3<br>Human factors</span></div>
+    <div class="body">
+      <h2>Where people become the entry point</h2>
+      <p>The 2022 Verizon Data Breach Investigations Report found a human element in 82% of breaches, a figure cited in coverage of the Uber incident below. The patterns repeat:</p>
+      <div class="factors">
+        <div class="factor"><h3>Borrowed authority <span class="seen">Twitter &middot; Uber</span></h3><p>A caller or message claims to be IT. People comply with colleagues who seem to have a reason to ask.</p></div>
+        <div class="factor"><h3>Helpfulness as an attack surface <span class="seen">MGM</span></h3><p>Help desks are measured on speed and friendliness. A plausible story about a lost phone fits the job description.</p></div>
+        <div class="factor"><h3>Fatigue <span class="seen">Uber</span></h3><p>Repeated approval prompts wear down a careful person until one tap ends the interruption.</p></div>
+        <div class="factor"><h3>Stale access and reused passwords <span class="seen">Colonial Pipeline</span></h3><p>Old accounts nobody owns, and passwords that travel from site to site, give attackers a way in that needs no trickery at all.</p></div>
+      </div>
+      <div class="callout"><p><strong>Human factor does not mean human fault.</strong> Cybercriminology asks why the system let one person's decision carry so much weight. In each case file below, look for the control that was missing, not only the person who said yes.</p></div>
+    </div>
+  </section>
+
+  <section class="part" id="cases">
+    <div class="rail"><span class="mono">Part 4<br>Case files</span></div>
+    <div class="body">
+      <h2>Four failures worth studying</h2>
+      <div class="casetabs" role="tablist" aria-label="Case files" id="caseTabs"></div>
+      <div class="panel" id="casePanel" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="part" id="check">
+    <div class="rail"><span class="mono">Part 5<br>Check yourself</span></div>
+    <div class="body">
+      <h2>Three quick questions</h2>
+      <div class="quiz" id="quiz"></div>
+    </div>
+  </section>
+
+  <section class="sources">
+    <span class="mono">Sources</span>
+    <ul>
+      <li>NY Department of Financial Services, <a href="https://www.dfs.ny.gov/Twitter_Report">Twitter Investigation Report</a> (Oct 2020); Twitter, <a href="https://blog.x.com/en_us/topics/company/2020/an-update-on-our-security-incident">An update on our security incident</a>; Engadget, <a href="https://www.engadget.com/twitter-bitcoin-scam-hack-013715592.html">Twitter pins its July 15th breach on a phone spear phishing attack</a></li>
+      <li>Dark Reading, <a href="https://www.darkreading.com/attacks-breaches/colonial-pipeline-ceo-ransomware-attack-started-via-pilfered-legacy-vpn-account/d/d-id/1341237">Colonial Pipeline CEO: Ransomware Attack Started via Pilfered 'Legacy' VPN Account</a>; Bloomberg via Al Jazeera, <a href="https://www.aljazeera.com/economy/2021/6/4/hackers-breached-colonial-pipeline-with-one-compromised-password">Hackers breached Colonial Pipeline with one compromised password</a></li>
+      <li>Dark Reading, <a href="https://www.darkreading.com/cyberattacks-data-breaches/uber-breach-external-contractor-mfa-bombing-attack">Uber: Lapsus$ Targeted External Contractor With MFA Bombing Attack</a>; TechCrunch, <a href="https://techcrunch.com/2022/09/19/how-to-fix-another-uber-breach">How do you stop another Uber hack?</a>; InfoQ, <a href="https://www.infoq.com/news/2022/09/Uber-breach-mfa-fatigue">Multi-Factor Authentication Fatigue Key Factor in Uber Breach</a></li>
+      <li>TechCrunch, <a href="https://techcrunch.com/2023/09/14/mgm-cyberattack-outage-scattered-spider/amp">Scattered Spider claims responsibility for MGM breach</a>; The Register, <a href="https://www.theregister.com/2023/09/14/caesars_mgm_hacks">Caesars says cyber-crooks stole customer data as MGM outage drags on</a></li>
+      <li>Reported details of MGM and Twitter come from company statements, regulators and press coverage, and some attacker claims are unverified. The "controls to discuss" lists are teaching suggestions, not findings from those reports.</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+
+  /* Part 1 */
+  var field = [
+    { t: "Offenders", q: "Who commits cybercrime, and why?", a: "Motives range from money to status to curiosity to ideology. Groups are often young and loosely organised: reporting on Scattered Spider, the group behind the 2023 casino attacks, noted members as young as 19, based in the US and UK. Criminologists ask what skills, networks and rewards bring someone to offend." },
+    { t: "Victims", q: "Who gets targeted, and why them?", a: "Targeting follows access as much as wealth. In the case files below the doors were a contractor, a help desk operator, and a forgotten VPN account. Victimology looks at who is exposed, and whether those people are supported or blamed." },
+    { t: "Places", q: "How does cyberspace change opportunity?", a: "Distance, anonymity and scale shift the odds. One attacker can phone staff at a company they will never visit. Jaishankar's Space Transition Theory adds that people may act differently online than they would in physical space." },
+    { t: "Responses", q: "What actually reduces harm?", a: "Arrests, technical controls, regulation, training and procedure all compete for budget. The field tests which ones work. After Colonial Pipeline paid a $4.4 million ransom, the US Department of Justice seized 63.7 bitcoin, valued then at about $2.3 million, tracing part of the payment." }
+  ];
+  var ft = $("#fieldTabs"), fp = $("#fieldPanel");
+  function showField(i) {
+    Array.prototype.forEach.call(ft.children, function (b, j) { b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+    fp.innerHTML = '<div class="q"></div><p></p>';
+    fp.firstChild.textContent = field[i].q;
+    fp.lastChild.textContent = field[i].a;
+  }
+  field.forEach(function (f, i) {
+    var b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role", "tab"); b.textContent = f.t;
+    b.addEventListener("click", function () { showField(i); });
+    ft.appendChild(b);
+  });
+  showField(0);
+
+  /* Part 2 */
+  var sws = [
+    { k: "offender", name: "A motivated offender", on: "Present", off: "Absent", v: true },
+    { k: "target", name: "A suitable target", on: "Reachable", off: "Out of reach", v: true },
+    { k: "guardian", name: "A capable guardian", on: "Watching", off: "Missing", v: false }
+  ];
+  var swBox = $("#switches"), out = $("#outcome");
+  function paintOutcome() {
+    var s = {}; sws.forEach(function (x) { s[x.k] = x.v; });
+    var msg, cls = "good", label = "Result";
+    if (s.offender && s.target && !s.guardian) {
+      cls = "bad"; label = "Opportunity converges";
+      msg = "All three conditions are met. This is the shape of every case file below: someone willing, someone reachable, and no control or procedure standing in the way.";
+    } else if (!s.offender) {
+      msg = "No motivated offender. Nothing to prevent here, though motivation is the element defenders can influence least.";
+    } else if (!s.target) {
+      msg = "No suitable target. If the access is not there to be taken, the offender has to look elsewhere.";
+    } else {
+      msg = "A capable guardian is present. The offender may give up or find an easier target, which is why one missing control matters so much.";
+    }
+    out.className = "outcome " + cls;
+    out.innerHTML = '<span class="mono"></span><span></span>';
+    out.firstChild.textContent = label;
+    out.lastChild.textContent = msg;
+  }
+  sws.forEach(function (x) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "sw"; b.setAttribute("role", "switch");
+    b.innerHTML = '<span class="state"></span><span class="name"></span>';
+    b.lastChild.textContent = x.name;
+    function paint() {
+      b.setAttribute("aria-checked", x.v ? "true" : "false");
+      b.firstChild.textContent = x.v ? x.on : x.off;
+    }
+    b.addEventListener("click", function () { x.v = !x.v; paint(); paintOutcome(); });
+    paint(); swBox.appendChild(b);
+  });
+  paintOutcome();
+
+  /* Part 4 */
+  var cases = [
+    {
+      n: "Case 01", yr: "2020", name: "Twitter", sector: "Social media", vector: "Phone spear phishing",
+      title: "The call from “IT”",
+      sum: "On July 15, 2020, attackers took over high-profile accounts to push a bitcoin scam that reportedly netted more than $118,000. New York's financial regulator found they got in by phoning employees and claiming to be Twitter's IT help desk.",
+      steps: [
+        ["Attackers call several employees, posing as the IT help desk.", true],
+        ["Employees are steered to a fake login page that captures their VPN credentials.", true],
+        ["The attackers use that access to reach internal account tools.", false],
+        ["They target 130 accounts: tweets from 45, direct messages read on 36, data downloaded from 7.", false],
+        ["Employees report the suspicious calls; Twitter cuts off the attacker's access that evening.", false]
+      ],
+      human: "Trust in an apparent colleague, during a period when many staff worked remotely and could not check a request in person.",
+      rat: ["Handle resellers and scammers seeking money.", "Employees with access to internal account tools.", "No dependable way to verify a caller, and credentials alone were enough."],
+      controls: ["Phishing-resistant MFA such as hardware security keys, so stolen credentials fail on a fake page", "A call-back or ticket check before anyone acts on a phone request", "Tighter limits on who can use powerful account tools"],
+      dq: "Only a few employees had to say yes. How should powerful internal tools be designed so that one successful phone call is never enough?"
+    },
+    {
+      n: "Case 02", yr: "2021", name: "Colonial Pipeline", sector: "Energy", vector: "Stolen password, legacy VPN",
+      title: "The account nobody switched off",
+      sum: "A single compromised password on an old VPN profile gave attackers linked to DarkSide a way into Colonial's IT network on April 29, 2021. On May 7 a ransom note appeared and the company shut down a pipeline system that moves roughly 2.5 million barrels of fuel a day. Colonial paid a $4.4 million ransom.",
+      steps: [
+        ["A legacy VPN profile that was not meant to be in use stays active.", true],
+        ["The account is protected by a password only, with no multifactor authentication.", true],
+        ["Its password appears in a batch of leaked credentials. It may have been reused elsewhere, but investigators say they may never know.", true],
+        ["Attackers log in on April 29.", false],
+        ["On May 7 a control room employee sees a ransom note; Colonial halts the pipeline.", false],
+        ["Colonial pays $4.4 million; the Department of Justice later seizes 63.7 bitcoin.", false]
+      ],
+      human: "Possible password reuse, and lapses in account upkeep: nobody owned the job of retiring old access. Colonial's CEO told the Senate the password was complex, and the incident responders saw no evidence of phishing.",
+      rat: ["A ransomware affiliate seeking payment.", "A remote-access account that still worked.", "No second factor, and no process that removed the unused account."],
+      controls: ["Multifactor authentication on every remote-access route", "An inventory of accounts, with unused ones disabled", "Checking staff credentials against known breach lists"],
+      dq: "No one made a dramatic mistake at one moment. Who in an organisation should own the dull job of switching off old access?"
+    },
+    {
+      n: "Case 03", yr: "2022", name: "Uber", sector: "Transport", vector: "MFA fatigue + impersonation",
+      title: "Approve, approve, approve",
+      sum: "In September 2022 an attacker linked by Uber to the Lapsus$ group got in through a contractor's account. Uber said the contractor's VPN credentials were likely bought on the dark web, and the attacker then wore down the second factor with repeated prompts.",
+      steps: [
+        ["The contractor's credentials are likely obtained after malware on a personal device and sold online.", false],
+        ["The attacker logs in repeatedly, and each attempt sends the contractor an approval prompt.", false],
+        ["The contractor refuses at first.", false],
+        ["The attacker messages on WhatsApp posing as Uber IT and says to accept the prompt to make the notifications stop.", true],
+        ["The contractor accepts. The attacker reaches other employee accounts with elevated access to tools including G Suite and Slack.", true],
+        ["Uber says it found no access to production systems or user accounts.", false]
+      ],
+      human: "Fatigue combined with deference to an apparent IT contact. The contractor said no several times before saying yes.",
+      rat: ["An extortion-style group seeking access and notoriety.", "A contractor account with a path to other internal accounts.", "Push approvals that could be accepted with one tap (reportedly no number matching)."],
+      controls: ["Number matching or phishing-resistant MFA instead of plain push approval", "Limits on how many prompts a user can receive", "Narrower access for contractor accounts", "A clear rule that IT never asks you to approve a prompt"],
+      dq: "The contractor refused repeatedly before giving in. What does it say about a control that depends on a person refusing every time?"
+    },
+    {
+      n: "Case 04", yr: "2023", name: "MGM Resorts", sector: "Hospitality", vector: "Help-desk vishing",
+      title: "A ten-minute call",
+      sum: "In September 2023 the group known as Scattered Spider reportedly found an MGM employee on LinkedIn and phoned the company's IT help desk pretending to be that person. MGM began reporting system outages on September 10. A week earlier the same group had reportedly used a similar approach on Caesars' outsourced IT support, and Caesars paid a $15 million ransom.",
+      steps: [
+        ["Attackers research an employee on LinkedIn.", false],
+        ["They call the IT help desk, impersonating that employee.", true],
+        ["The help desk reportedly resets the password and the multifactor setting on the account.", true],
+        ["Within a call of about ten minutes the attackers have a foothold.", false],
+        ["Ransomware and outages disrupt operations across properties.", false]
+      ],
+      human: "Helpfulness under a weak identity-check procedure. The failure sits as much in the process as in the person on the phone.",
+      rat: ["A financially motivated group skilled at social engineering.", "The help desk, a role built to restore access quickly.", "Verification steps that a researched impersonator could pass."],
+      controls: ["Call back on the number on file before any reset", "Manager approval or a video check for password and MFA resets", "Extra scrutiny and logging for reset requests", "Training help desk staff that refusing is the safe default"],
+      dq: "Help desks are rewarded for speed and friendliness. How would you build a procedure where “I can't verify you” is the easy thing to say?"
+    }
+  ];
+  var ct = $("#caseTabs"), cp = $("#casePanel");
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function list(items) { var ul = el("ul"); items.forEach(function (t) { ul.appendChild(el("li", null, t)); }); return ul; }
+  function showCase(i) {
+    var c = cases[i];
+    Array.prototype.forEach.call(ct.children, function (b, j) { b.setAttribute("aria-selected", j === i ? "true" : "false"); });
+    cp.innerHTML = "";
+    var head = el("div", "casehead");
+    var stamp = el("div", "stamp");
+    [["Case", c.n.replace("Case ", "")], ["Year", c.yr], ["Sector", c.sector], ["Vector", c.vector]].forEach(function (p) {
+      var s = el("span", null, p[0] + " "); s.appendChild(el("b", null, p[1])); stamp.appendChild(s);
+    });
+    head.appendChild(stamp); head.appendChild(el("h3", null, c.title)); head.appendChild(el("p", null, c.sum));
+    cp.appendChild(head);
+
+    cp.appendChild(el("p", "prompt", "Read the chain below. Before revealing anything, decide which step you would harden first."));
+    var chain = el("ol", "chain");
+    c.steps.forEach(function (s, k) {
+      var li = el("li", s[1] ? "human" : "");
+      li.appendChild(el("span", "n", String(k + 1).padStart(2, "0")));
+      var d = el("div"); d.appendChild(el("span", null, s[0]));
+      if (s[1]) d.appendChild(el("span", "tag", "People and process"));
+      li.appendChild(d); chain.appendChild(li);
+    });
+    cp.appendChild(chain);
+
+    var more = el("div"); more.hidden = true; more.style.display = "none";
+    var btn = el("button", "btn", "Reveal where the chain depended on people");
+    btn.type = "button";
+    btn.addEventListener("click", function () {
+      var open = more.hidden;
+      more.hidden = !open; more.style.display = open ? "flex" : "none";
+      chain.classList.toggle("revealed", open);
+      btn.textContent = open ? "Hide the analysis" : "Reveal where the chain depended on people";
+      btn.className = open ? "btn ghost" : "btn";
+    });
+    cp.appendChild(btn);
+
+    more.style.flexDirection = "column"; more.style.gap = "1.1rem";
+    var hf = el("div"); hf.appendChild(el("span", "mono", "The human factor")); hf.appendChild(el("p", null, c.human));
+    more.appendChild(hf);
+
+    var ratWrap = el("div"); ratWrap.appendChild(el("span", "mono", "Routine activity lens"));
+    var dl = el("dl", "rat");
+    [["Offender", c.rat[0], ""], ["Target", c.rat[1], ""], ["Guardian gap", c.rat[2], "gap"]].forEach(function (r) {
+      dl.appendChild(el("dt", null, r[0])); dl.appendChild(el("dd", r[2], r[1]));
+    });
+    ratWrap.appendChild(dl); more.appendChild(ratWrap);
+
+    var cw = el("div"); cw.appendChild(el("span", "mono", "Controls to discuss")); cw.appendChild(list(c.controls));
+    more.appendChild(cw);
+    var dq = el("div", "discuss"); dq.appendChild(el("span", "mono", "Discussion")); dq.appendChild(el("p", null, c.dq));
+    more.appendChild(dq);
+    cp.appendChild(more);
+  }
+  cases.forEach(function (c, i) {
+    var b = el("button", "casetab"); b.type = "button"; b.setAttribute("role", "tab");
+    b.appendChild(el("span", "mono", c.n + " · " + c.yr)); b.appendChild(el("span", "nm", c.name));
+    b.addEventListener("click", function () { showCase(i); });
+    ct.appendChild(b);
+  });
+  showCase(0);
+
+  /* Part 5 */
+  var qs = [
+    { q: "In the Colonial Pipeline case, which Routine Activity element failed most clearly?", o: ["A motivated offender", "A suitable target", "A capable guardian"], a: 2, e: "The VPN account had no second factor and was never retired, so nothing stood between a leaked password and the network." },
+    { q: "Why did the Uber attacker's WhatsApp message matter?", o: ["It installed malware on the contractor's phone", "It posed as IT and gave the contractor a reason to accept the prompt", "It bypassed the VPN entirely"], a: 1, e: "The contractor had refused the prompts at first. A message posing as IT supplied a reason to approve, which is borrowed authority at work." },
+    { q: "Which change targets the weak point exposed at MGM?", o: ["A stricter identity check before the help desk resets a password or MFA", "A longer minimum password length", "Blocking all LinkedIn access at work"], a: 0, e: "The attack went through the help desk, so the fix belongs in that procedure: verify the person through a channel the attacker does not control." }
+  ];
+  var quiz = $("#quiz");
+  qs.forEach(function (q) {
+    var card = el("div", "qcard"); card.appendChild(el("p", "qq", q.q));
+    var opts = el("div", "opts"); var fb = el("p", "feedback");
+    q.o.forEach(function (t, i) {
+      var b = el("button", "opt", t); b.type = "button";
+      b.addEventListener("click", function () {
+        Array.prototype.forEach.call(opts.children, function (x) { x.classList.remove("right", "wrong"); });
+        if (i === q.a) { b.classList.add("right"); fb.textContent = "Correct. " + q.e; }
+        else { b.classList.add("wrong"); fb.textContent = "Not quite. Try another option."; }
+      });
+      opts.appendChild(b);
+    });
+    card.appendChild(opts); card.appendChild(fb); quiz.appendChild(card);
+  });
+})();
+</script>
+
+</body></html>
