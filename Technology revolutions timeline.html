@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technology revolutions timeline</title>
+<meta name="claude:search" content="An interactive timeline of the history of technology, from the first stone tools to generative AI. Scroll through eight eras of technological revolution, filter events by category, and open any event to see why it mattered. Styled like an engineering reference chart; also called a history of technology or industrial revolutions timeline.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: drawing-paper neutrals; colour is reserved for the six event categories, each also has its own shape. */
+:root{--bg:#F2F3EF;--surface:#FBFBF9;--ink:#15201E;--muted:#55625F;--line:#D5D9D3;--tint:#E2E6E0;--c-making:#9A6700;--c-energy:#C2410C;--c-transport:#1D4ED8;--c-comm:#0F766E;--c-compute:#7C3AED;--c-life:#3F7D20;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101615;--surface:#172120;--ink:#E7ECE9;--muted:#9BAAA5;--line:#2A3633;--tint:#22302D;--c-making:#E0A526;--c-energy:#FB923C;--c-transport:#7AA2FF;--c-comm:#2DD4BF;--c-compute:#A78BFA;--c-life:#7DCB54;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101615;--surface:#172120;--ink:#E7ECE9;--muted:#9BAAA5;--line:#2A3633;--tint:#22302D;--c-making:#E0A526;--c-energy:#FB923C;--c-transport:#7AA2FF;--c-comm:#2DD4BF;--c-compute:#A78BFA;--c-life:#7DCB54;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'IBM Plex Sans',system-ui,sans-serif}
+h1,h2,h3{font-family:'IBM Plex Sans Condensed','IBM Plex Sans',system-ui,sans-serif;text-wrap:balance;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+button{font:inherit;color:var(--ink)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.mk{display:inline-block;width:12px;height:12px;flex:none}
+.mk-making{background:var(--c-making)}
+.mk-energy{background:var(--c-energy);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.mk-transport{background:var(--c-transport);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.mk-comm{background:var(--c-comm);border-radius:50%}
+.mk-compute{background:var(--c-compute);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.mk-life{background:var(--c-life);clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+<style>
+.top{padding:44px 0 20px}
+.top h1{font-size:clamp(2.3rem,6.5vw,3.9rem);line-height:1;letter-spacing:-.01em;font-weight:700}
+.lede{max-width:60ch;color:var(--muted);margin:14px 0 0;font-size:1.05rem}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip,.ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:var(--surface);border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:.93rem}
+.chip[aria-pressed="true"]{background:var(--tint);border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.chip:hover,.ghost:hover{border-color:var(--muted)}
+.statusrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.status{margin:0;color:var(--muted);font-size:.93rem}
+</style>
+<div class="wrap">
+<h1>Technological revolutions</h1>
+<p class="lede">From the first stone tools to generative AI: nearly fifty inventions across eight eras. Filter by kind of technology, jump between eras, and open any event to see why it mattered.</p>
+<div class="controls" id="chips" role="group" aria-label="Filter events by category"></div>
+<div class="statusrow">
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<button class="ghost" id="expand" type="button" aria-pressed="false">Expand all</button>
+</div>
+</div>
+</header>
+
+<nav class="eras" id="eranav" aria-label="Jump to an era">
+<style>
+.eras{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}
+.eras .wrap{display:flex;overflow-x:auto;position:relative;scrollbar-width:thin}
+.eras button{flex:1 0 118px;min-height:56px;text-align:left;padding:8px 12px;border:0;border-bottom:3px solid transparent;background:none;cursor:pointer;line-height:1.25;font-size:.9rem;font-weight:500}
+.eras button:hover{background:var(--tint)}
+.eras button[aria-current="true"]{border-bottom-color:var(--ink);background:var(--tint)}
+.eras small{display:block;font:500 12px 'IBM Plex Mono',ui-monospace,monospace;color:var(--muted);margin-top:2px}
+</style>
+<div class="wrap" id="eranavin"></div>
+</nav>
+
+<main class="wrap" id="main">
+<style>
+.note{max-width:66ch;margin:28px 0 0;color:var(--muted);font-size:.93rem}
+.era{margin-top:60px;scroll-margin-top:72px}
+.era-head{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px 40px;border-top:3px solid var(--ink);padding-top:16px}
+.eyebrow{font:500 13px 'IBM Plex Mono',ui-monospace,monospace;color:var(--muted);margin:0 0 8px}
+.era h2{font-size:clamp(1.8rem,4.2vw,2.5rem);line-height:1.05;font-weight:700}
+.era-sum{max-width:60ch;color:var(--muted);margin:10px 0 0}
+.len b{display:block;font:500 15px 'IBM Plex Mono',ui-monospace,monospace}
+.len span.cap{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.bar{display:block;height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--ink)}
+.empty{margin:24px 0 0;color:var(--muted)}
+@media (max-width:700px){.era-head{grid-template-columns:1fr}}
+</style>
+<p class="note">The eight eras are shown at equal size. Real time is not: the bar by each title shows how long the era lasted on a log scale, so it shrinks from millions of years to a few decades.</p>
+<div id="eras"></div>
+</main>
+
+<footer class="foot">
+<style>
+.foot{margin-top:72px;border-top:1px solid var(--line);padding:24px 0 56px;color:var(--muted);font-size:.9rem}
+.foot p{max-width:70ch;margin:0 0 8px}
+</style>
+<div class="wrap">
+<p>Compiled from general history by Claude. The Britannica timeline linked in the request could not be opened here, so this is not a copy of it.</p>
+<p>Dates before 1000 CE are approximate, and several firsts are disputed or were made in parallel by more than one person. Where an era begins and ends is a convention, and whether the latest one counts as a revolution is still debated.</p>
+</div>
+</footer>
+
+<style>
+.events{list-style:none;margin:28px 0 0;padding:0;--gutter:164px}
+.event{position:relative;margin-left:var(--gutter);border-left:2px solid var(--line);padding:0 0 22px 26px}
+.event[hidden]{display:none}
+.when{position:absolute;right:calc(100% + 26px);top:2px;width:calc(var(--gutter) - 30px);text-align:right;margin:0;font:500 13px/1.35 'IBM Plex Mono',ui-monospace,monospace}
+.dot{position:absolute;left:-9px;top:5px;width:16px;height:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.tag{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:.8rem;font-weight:500;letter-spacing:.02em;color:var(--muted)}
+.card h3{font-size:1.35rem;line-height:1.2;font-weight:600}
+.what{margin:6px 0 0;max-width:62ch}
+details{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font-weight:500}
+details p{margin:2px 0 0;max-width:62ch}
+@media (max-width:700px){.event{margin-left:8px;padding-left:22px}.when{position:static;width:auto;text-align:left;margin:0 0 6px}}
+</style>
+
+<script>
+(function () {
+  var ERAS = [
+    { id: 'deep', nav: 'Fire & stone', navDate: '3.3M years ago', name: 'Fire and stone', span: 'c. 3.3 million years ago – c. 10,000 BCE', years: 3300000, len: '≈ 3.3 million years',
+      sum: 'Early humans make tools and master fire. Technology begins long before farming or cities.' },
+    { id: 'agri', nav: 'Farming', navDate: 'c. 9500 BCE', name: 'The Agricultural Revolution', span: 'c. 9500 – 3000 BCE', years: 6500, len: '≈ 6,500 years',
+      sum: 'People move from foraging to farming and settle in one place. Cities, writing and metalwork follow.' },
+    { id: 'classic', nav: 'Ancient & medieval', navDate: 'c. 1200 BCE', name: 'Ancient and medieval ingenuity', span: 'c. 1200 BCE – c. 1400 CE', years: 2600, len: '≈ 2,600 years',
+      sum: 'Iron, water power, paper, gunpowder and clocks spread across Eurasia, mostly through steady improvement and trade.' },
+    { id: 'print', nav: 'Print & science', navDate: 'c. 1450', name: 'The print and scientific revolution', span: 'c. 1450 – 1750', years: 300, len: '≈ 300 years',
+      sum: 'Printing speeds up the spread of knowledge, instruments turn observation into method, and the first steam engines appear.' },
+    { id: 'steam', nav: 'Steam & factories', navDate: 'c. 1760', name: 'The First Industrial Revolution', span: 'c. 1760 – 1850', years: 90, len: '≈ 90 years',
+      sum: 'Machines and steam move production from homes and workshops into factories and onto railways. Coal replaces wood and muscle.' },
+    { id: 'steel', nav: 'Steel & electricity', navDate: 'c. 1850', name: 'The Second Industrial Revolution', span: 'c. 1850 – 1914', years: 64, len: '≈ 64 years',
+      sum: 'Steel, electricity, chemistry and the combustion engine bring mass production, mass transport and near-instant communication.' },
+    { id: 'atomic', nav: 'Atomic & digital', navDate: 'c. 1940', name: 'The atomic and digital age', span: 'c. 1940 – 2000', years: 60, len: '≈ 60 years',
+      sum: 'Nuclear power and space flight arrive, then the transistor makes information processing small, cheap and networked. Often called the Third Industrial Revolution.' },
+    { id: 'ai', nav: 'Networked & AI', navDate: '2000', name: 'The networked and intelligent age', span: '2000 – today', years: 26, len: '26 years so far',
+      sum: 'Cloud computing, smartphones, machine learning and gene editing. Some call this the Fourth Industrial Revolution; historians dispute the label.' }
+  ];
+
+  var CATS = {
+    making: 'Making & materials', energy: 'Energy & power', transport: 'Transport & space',
+    comm: 'Information & communication', compute: 'Computing & AI', life: 'Food, health & biology'
+  };
+
+  // [era, date, title, category, what happened, why it mattered]
+  var EV = [
+    ['deep', 'c. 3.3 million years ago', 'Earliest known stone tools', 'making', 'Early hominins at Lomekwi, in what is now Kenya, strike flakes from stones to make sharp edges. These are the oldest tools found so far.', 'Toolmaking is older than our own species by millions of years.'],
+    ['deep', 'c. 1 million years ago', 'Controlled fire', 'energy', 'Evidence from Wonderwerk Cave in South Africa suggests early humans were using fire. Regular, widespread use came much later.', 'Fire gave warmth, protection from predators and cooked food. It was the first energy technology.'],
+
+    ['agri', 'c. 9500 BCE', 'Farming begins', 'life', 'In the Fertile Crescent, people start cultivating wheat and barley and, soon after, herding sheep and goats.', 'Food surpluses let people settle in one place and, in time, support specialist trades, cities and rulers.'],
+    ['agri', 'c. 3500 BCE', 'The wheel', 'transport', 'Wheeled vehicles appear in Mesopotamia and spread across Europe and Asia.', 'Moving heavy loads overland got cheaper, and rotating parts later became the core of nearly every machine.'],
+    ['agri', 'c. 3400 BCE', 'Writing', 'comm', 'Sumerian scribes in Uruk press cuneiform signs into clay tablets to keep accounts.', 'Records outlast memory, which made large-scale administration, law and long-distance trade workable.'],
+    ['agri', 'c. 3300 BCE', 'Bronze', 'making', 'Smiths alloy copper with tin to make a metal harder than copper alone.', 'Better tools and weapons, and a trade in tin and copper that linked distant regions.'],
+
+    ['classic', 'c. 1200 BCE', 'Iron working spreads', 'making', 'Across the Near East, smiths learn to work iron, which is more widely available than the tin needed for bronze.', 'Cheaper metal put better tools and weapons in many more hands.'],
+    ['classic', '1st century BCE', 'Water mills', 'energy', 'Roman writers such as Vitruvius describe water wheels turning millstones.', 'An early step in replacing human and animal muscle with natural power.'],
+    ['classic', '105 CE', 'Paper', 'comm', 'An official at the Han court, Cai Lun, presents a papermaking method to the emperor. Earlier forms of paper existed.', 'Cheap, light writing material that later travelled along trade routes to the Islamic world and Europe.'],
+    ['classic', '9th century', 'Gunpowder', 'making', 'Chinese texts record a mixture of saltpetre, sulphur and charcoal that burns violently.', 'It changed warfare and later found uses in mining and construction.'],
+    ['classic', 'c. 1040', 'Movable type', 'comm', 'Bi Sheng, in Song-dynasty China, carves characters on separate clay blocks that can be rearranged to print any text.', 'The idea of reusable type came roughly four centuries before Gutenberg’s metal version.'],
+    ['classic', 'c. 1300', 'Mechanical clocks', 'making', 'Weight-driven clocks with an escapement appear in European towns and monasteries.', 'Standard hours began to organise work, worship and, later, factory shifts.'],
+
+    ['print', 'c. 1450', 'Gutenberg’s printing press', 'comm', 'In Mainz, Johannes Gutenberg combines metal movable type, oil-based ink and a screw press.', 'Books became cheap enough for ideas to travel fast. Science, literacy and religious reform all gained speed.'],
+    ['print', '1608', 'The telescope', 'making', 'Dutch spectacle-maker Hans Lipperhey applies for a patent. In 1609 Galileo builds his own and turns it on the Moon and Jupiter.', 'Instruments began to extend the senses, a habit that became central to modern science.'],
+    ['print', '1712', 'Newcomen’s steam engine', 'energy', 'Thomas Newcomen’s engine pumps water out of English coal mines using steam and atmospheric pressure.', 'Heat became usable as mechanical work, which set the stage for the Industrial Revolution.'],
+
+    ['steam', 'c. 1764', 'Spinning jenny', 'making', 'James Hargreaves builds a hand-powered frame that spins several threads at once.', 'Textile output soared, and spinning began to move from cottages into mills.'],
+    ['steam', '1769', 'Watt’s separate condenser', 'energy', 'James Watt patents a steam engine that uses far less fuel than Newcomen’s.', 'Steam could now drive factories, mills and later locomotives, not just pump mines.'],
+    ['steam', '1793', 'Cotton gin', 'making', 'Eli Whitney builds a machine that strips seeds from cotton fibre much faster than hand work.', 'It made cotton far more profitable and deepened demand for enslaved labour in the US South. A labour-saving machine can intensify forced labour.'],
+    ['steam', '1800', 'The electric battery', 'energy', 'Alessandro Volta stacks metal discs to produce a steady electric current.', 'Experiments with current led toward electromagnets, the telegraph and electrochemistry.'],
+    ['steam', '1830', 'First intercity railway', 'transport', 'The Liverpool and Manchester Railway opens, built for steam locomotives. Stephenson’s Rocket had won the Rainhill trials in 1829.', 'Railways shrank travel times and pushed countries to standardise clock time.'],
+    ['steam', '1844', 'Electric telegraph', 'comm', 'Samuel Morse sends “What hath God wrought” from Washington to Baltimore.', 'For the first time, a message could travel faster than a messenger.'],
+
+    ['steel', '1856', 'Bessemer process', 'making', 'Henry Bessemer patents a converter that blasts air through molten pig iron to make steel cheaply and in bulk.', 'Cheap steel made rails, bridges, ships and, later, skyscrapers practical.'],
+    ['steel', '1876', 'Telephone', 'comm', 'Alexander Graham Bell patents a device that carries the human voice over wires.', 'Speech joined text on the network, and phone lines became a basic utility.'],
+    ['steel', '1879', 'Practical electric light', 'energy', 'Thomas Edison’s lab produces a long-lasting incandescent bulb. Joseph Swan was working along similar lines in Britain.', 'Lighting created a reason to build electricity networks.'],
+    ['steel', '1882', 'First central power station', 'energy', 'Edison’s Pearl Street Station in New York begins supplying electricity to paying customers.', 'Electricity could be sold like gas or water: one supply for many uses.'],
+    ['steel', '1886', 'Benz Motorwagen', 'transport', 'Karl Benz patents a three-wheeled vehicle powered by an internal combustion engine.', 'The start of the car, which reshaped cities, industry and the fuel economy.'],
+    ['steel', '1901', 'Transatlantic radio', 'comm', 'Guglielmo Marconi receives a radio signal sent across the Atlantic from Cornwall to Newfoundland.', 'Wireless messaging crossed oceans, and public broadcasting followed within two decades.'],
+    ['steel', '1903', 'Powered flight', 'transport', 'The Wright brothers make controlled, powered flights at Kitty Hawk, North Carolina, on 17 December.', 'Air travel now carries billions of passengers a year.'],
+    ['steel', '1909', 'Haber–Bosch ammonia', 'life', 'Fritz Haber shows that nitrogen can be pulled from the air as ammonia. Carl Bosch scales it up for industry by 1913.', 'An estimated half of today’s population relies on food grown with synthetic fertiliser.'],
+    ['steel', '1913', 'Moving assembly line', 'making', 'Henry Ford’s Highland Park plant brings the work to the worker on a moving line, cutting Model T assembly time sharply.', 'Mass production made complex goods affordable for ordinary households.'],
+
+    ['atomic', '1942', 'First nuclear chain reaction', 'energy', 'Enrico Fermi’s team at the University of Chicago achieves a controlled, self-sustaining reaction in Chicago Pile-1.', 'It opened the way to both nuclear power stations and nuclear weapons.'],
+    ['atomic', '1945', 'ENIAC', 'compute', 'The first large electronic general-purpose computer is completed at the University of Pennsylvania. It is unveiled to the public in 1946.', 'Calculation moved from people with desk machines to programmable electronics.'],
+    ['atomic', '1947', 'The transistor', 'compute', 'John Bardeen and Walter Brattain, working with William Shockley at Bell Labs, build the first working transistor.', 'Small solid-state switches replaced vacuum tubes and underpin all modern electronics.'],
+    ['atomic', '1957', 'Sputnik', 'transport', 'The Soviet Union launches the first artificial satellite.', 'It started the space race and, in time, satellite communication and navigation.'],
+    ['atomic', '1958', 'Integrated circuit', 'compute', 'Jack Kilby at Texas Instruments builds the first working integrated circuit. Robert Noyce’s silicon version follows in 1959.', 'Putting many components on one chip is how computers kept getting smaller, cheaper and faster.'],
+    ['atomic', '1969', 'Apollo 11', 'transport', 'Neil Armstrong and Buzz Aldrin land on the Moon on 20 July.', 'A showcase of large-scale systems engineering, and so far the only time humans have walked on another world.'],
+    ['atomic', '1969', 'ARPANET', 'comm', 'The first message passes between computers at UCLA and the Stanford Research Institute on 29 October. It was meant to read “LOGIN”, but the system crashed after “LO”.', 'The seed of the internet: computers linked by packet switching.'],
+    ['atomic', '1971', 'Microprocessor', 'compute', 'Intel releases the 4004, putting a computer’s central processor on a single chip.', 'Computers could be small and cheap enough to build into almost anything.'],
+    ['atomic', '1973', 'First handheld mobile call', 'comm', 'Martin Cooper of Motorola calls a rival at Bell Labs from a prototype handheld cellular phone.', 'Phones began to follow people rather than places.'],
+    ['atomic', '1977–1981', 'Personal computers', 'compute', 'The Apple II (1977) and the IBM PC (1981) bring computers into homes and offices.', 'Computing became something individuals owned and used, not just institutions.'],
+    ['atomic', '1989–1991', 'World Wide Web', 'comm', 'Tim Berners-Lee proposes the Web at CERN in 1989. The first website is running by 1991.', 'Links, browsers and addresses made the internet easy enough for everyone.'],
+    ['atomic', '1995', 'GPS fully operational', 'transport', 'The US satellite navigation system reaches full operational capability.', 'Positioning became a utility used by phones, ships, farms and delivery fleets.'],
+
+    ['ai', '2006', 'Cloud computing', 'compute', 'Amazon launches S3 and EC2, renting storage and computing power by the hour.', 'Starting an internet service no longer required buying servers.'],
+    ['ai', '2007', 'The smartphone era', 'comm', 'Apple’s iPhone combines a phone, an internet device and a touchscreen computer. Android phones follow in 2008.', 'The internet moved into pockets, and apps, cameras and maps went with it.'],
+    ['ai', '2009', 'Bitcoin', 'compute', 'After a 2008 white paper published under the name Satoshi Nakamoto, the Bitcoin network goes live.', 'It introduced blockchains, a way to keep a shared ledger without a central operator.'],
+    ['ai', '2012', 'Deep learning breakthrough', 'compute', 'AlexNet, a neural network trained on graphics processors, wins the ImageNet image-recognition contest by a wide margin.', 'Neural networks became the leading approach to machine perception, and investment followed.'],
+    ['ai', '2012', 'CRISPR gene editing', 'life', 'Jennifer Doudna, Emmanuelle Charpentier and colleagues show that CRISPR-Cas9 can be programmed to cut DNA at chosen sites.', 'Editing genes became far cheaper and faster, and raised new ethical questions.'],
+    ['ai', '2017', 'The transformer', 'compute', 'Google researchers publish “Attention Is All You Need”, introducing the transformer neural-network design.', 'It is the basis of today’s large language models.'],
+    ['ai', '2022', 'ChatGPT', 'compute', 'OpenAI releases ChatGPT in November. Chatbots built on large language models reach a mass audience within months.', 'Generative AI moved out of research labs and into everyday use.']
+  ];
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var $ = function (id) { return document.getElementById(id); };
+  var maxLog = Math.log10(ERAS[0].years);
+
+  // Era navigation
+  $('eranavin').innerHTML = ERAS.map(function (e) {
+    return '<button type="button" data-era="' + e.id + '">' + esc(e.nav) + '<small>' + esc(e.navDate) + '</small></button>';
+  }).join('');
+
+  // Eras and events
+  $('eras').innerHTML = ERAS.map(function (e, i) {
+    var items = EV.filter(function (v) { return v[0] === e.id; }).map(function (v) {
+      return '<li class="event" data-cat="' + v[3] + '">' +
+        '<p class="when">' + esc(v[1]) + '</p>' +
+        '<span class="mk dot mk-' + v[3] + '" aria-hidden="true"></span>' +
+        '<article class="card">' +
+        '<p class="tag"><span class="mk mk-' + v[3] + '" aria-hidden="true"></span>' + esc(CATS[v[3]]) + '</p>' +
+        '<h3>' + esc(v[2]) + '</h3>' +
+        '<p class="what">' + esc(v[4]) + '</p>' +
+        '<details><summary>Why it mattered</summary><p>' + esc(v[5]) + '</p></details>' +
+        '</article></li>';
+    }).join('');
+    var pct = Math.round(Math.log10(e.years) / maxLog * 100);
+    return '<section class="era" id="era-' + e.id + '" aria-labelledby="h-' + e.id + '">' +
+      '<div class="era-head"><div>' +
+      '<p class="eyebrow">Era ' + (i + 1) + ' of ' + ERAS.length + ' · ' + esc(e.span) + '</p>' +
+      '<h2 id="h-' + e.id + '">' + esc(e.name) + '</h2>' +
+      '<p class="era-sum">' + esc(e.sum) + '</p></div>' +
+      '<div class="len"><b>' + esc(e.len) + '</b><span class="cap">Length of era, log scale</span>' +
+      '<span class="bar" aria-hidden="true"><i style="width:' + pct + '%"></i></span></div></div>' +
+      '<ol class="events">' + items + '</ol>' +
+      '<p class="empty" hidden>No events from this era match the selected categories.</p></section>';
+  }).join('');
+
+  // Category filter chips
+  var active = {};
+  var chipHtml = '<button type="button" class="chip" data-all="1" aria-pressed="true">All events</button>';
+  Object.keys(CATS).forEach(function (k) {
+    chipHtml += '<button type="button" class="chip" data-cat="' + k + '" aria-pressed="false"><span class="mk mk-' + k + '" aria-hidden="true"></span>' + esc(CATS[k]) + '</button>';
+  });
+  $('chips').innerHTML = chipHtml;
+
+  function applyFilter() {
+    var keys = Object.keys(active);
+    var shown = 0;
+    document.querySelectorAll('.event').forEach(function (li) {
+      var ok = keys.length === 0 || active[li.getAttribute('data-cat')];
+      li.hidden = !ok;
+      if (ok) shown++;
+    });
+    document.querySelectorAll('.era').forEach(function (sec) {
+      var any = sec.querySelector('.event:not([hidden])');
+      sec.querySelector('.empty').hidden = !!any;
+    });
+    document.querySelectorAll('#chips .chip').forEach(function (b) {
+      var on = b.hasAttribute('data-all') ? keys.length === 0 : !!active[b.getAttribute('data-cat')];
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var label = keys.length ? ' in ' + keys.map(function (k) { return CATS[k]; }).join(', ') : '';
+    $('status').textContent = 'Showing ' + shown + ' of ' + EV.length + ' events' + label;
+  }
+
+  $('chips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.chip');
+    if (!b) return;
+    if (b.hasAttribute('data-all')) { active = {}; }
+    else {
+      var k = b.getAttribute('data-cat');
+      if (active[k]) delete active[k]; else active[k] = true;
+    }
+    applyFilter();
+  });
+
+  // Expand / collapse all
+  $('expand').addEventListener('click', function () {
+    var open = this.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('.event details').forEach(function (d) { d.open = open; });
+    this.setAttribute('aria-pressed', open ? 'true' : 'false');
+    this.textContent = open ? 'Collapse all' : 'Expand all';
+  });
+
+  // Jump to era and track the era in view
+  var navWrap = $('eranavin');
+  var buttons = navWrap.querySelectorAll('button');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  navWrap.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button');
+    if (!b) return;
+    $('era-' + b.getAttribute('data-era')).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  var current = '';
+  function setActive(id) {
+    if (id === current) return;
+    current = id;
+    buttons.forEach(function (b) {
+      var on = b.getAttribute('data-era') === id;
+      if (on) {
+        b.setAttribute('aria-current', 'true');
+        if (b.offsetLeft < navWrap.scrollLeft || b.offsetLeft + b.offsetWidth > navWrap.scrollLeft + navWrap.clientWidth) {
+          navWrap.scrollLeft = Math.max(0, b.offsetLeft - 16);
+        }
+      } else { b.removeAttribute('aria-current'); }
+    });
+  }
+  function spy() {
+    var cur = ERAS[0].id;
+    for (var i = 0; i < ERAS.length; i++) {
+      if ($('era-' + ERAS[i].id).getBoundingClientRect().top <= 120) cur = ERAS[i].id;
+    }
+    setActive(cur);
+  }
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; spy(); });
+  }, { passive: true });
+
+  applyFilter();
+  spy();
+})();
+</script>
+</body>
+</html>
