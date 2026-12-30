@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Surface, Deep and Dark Web Explorer</title>
+<meta name="claude:search" content="An interactive dive through the surface web, deep web and dark web, drawn as an island, the ocean and a glowing abyss. Tap an object to see real examples and how each is reached, then play a short which-layer quiz.">
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#172033;--mute:#5b657a;--line:#c5cddd;--s:#0b7fab;--d:#4d56c9;--k:#8a2f8f;--ok:#17794a;--no:#b3362c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1120;--card:#161c30;--ink:#e8ecf7;--mute:#a2abc2;--line:#38415c;--s:#4cc3ee;--d:#99a0ff;--k:#e58be9;--ok:#5fd49a;--no:#ff8d82}}
+:root[data-theme="light"]{--bg:#f5f7fb;--card:#fff;--ink:#172033;--mute:#5b657a;--line:#c5cddd;--s:#0b7fab;--d:#4d56c9;--k:#8a2f8f;--ok:#17794a;--no:#b3362c}
+:root[data-theme="dark"]{--bg:#0d1120;--card:#161c30;--ink:#e8ecf7;--mute:#a2abc2;--line:#38415c;--s:#4cc3ee;--d:#99a0ff;--k:#e58be9;--ok:#5fd49a;--no:#ff8d82}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px 48px}
+h1{margin:0 0 4px;font-size:1.8rem}h2{font-size:1.2rem;margin:0 0 8px}p{margin:0 0 10px}
+.mute{color:var(--mute)}
+button{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:focus-visible,.hit:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>The World Wide Web, a world in layers</h1>
+<p class="mute">Dive from the island to the abyss. Tap any object to discover what it is. Depth shows how hidden something is, not how big each layer is.</p>
+
+<style>
+#tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#tabs button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:var(--bg);font-weight:600}
+.grid{display:flex;gap:16px;align-items:flex-start;flex-direction:row}
+.grid>*{box-sizing:border-box}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.world{flex:1.15;min-width:0;border-radius:16px;overflow:hidden}
+svg{width:100%;height:auto;display:block}
+#info{flex:1;min-width:0;position:sticky;top:12px}
+@media(max-width:700px){.grid{flex-direction:column;align-items:stretch}#info{top:auto;bottom:8px;max-height:42vh;overflow:auto;box-shadow:0 -4px 20px #0006}}
+.zone{cursor:pointer}.glow{fill:none;stroke:#fff;stroke-width:5;opacity:0;pointer-events:none}.glow.on{opacity:.8}
+.hit{cursor:pointer}.hit .bub{fill:#fffffff0;stroke:var(--c);stroke-width:3}
+.hit .ic{font-size:25px;text-anchor:middle;dominant-baseline:central}
+.hit .lb{font-size:13px;font-weight:600;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#08122a;stroke-width:4px;stroke-linejoin:round}
+.hit.sel .bub{fill:#ffe680;stroke:#fff;stroke-width:5}
+.title{font-size:17px;font-weight:800;fill:#fff;paint-order:stroke;stroke:#08122a;stroke-width:4px;pointer-events:none}
+#sub{transition:transform .9s ease-in-out;pointer-events:none}
+.bob{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
+#info h2{color:var(--c)}
+#ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#ex button{font-size:.9rem;padding:3px 10px}
+#ex button[aria-pressed=true]{border-color:var(--c);font-weight:600}
+#detail{border-left:4px solid var(--c);padding-left:12px;min-height:3em}
+</style>
+<div id="tabs"></div>
+<div class="grid">
+<div class="world"><svg id="web" viewBox="0 0 440 780" role="group" aria-label="A world in three layers: island, ocean and abyss"></svg></div>
+<div class="card" id="info" aria-live="polite"></div>
+</div>
+
+<style>
+#quiz{margin-top:16px}#quiz .opts{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#q{font-size:1.1rem;font-weight:600}
+</style>
+<section class="card" id="quiz">
+<h2>Which layer is it?</h2>
+<p id="q"></p><div class="opts" id="opts"></div>
+<p id="fb" aria-live="polite"></p>
+<button id="next" hidden>Next</button>
+</section>
+
+<style>.safe{margin-top:16px}</style>
+<section class="card safe">
+<h2>Good to know</h2>
+<p><b>Deep is not dark.</b> Your email inbox is deep web. It is simply behind a login.</p>
+<p><b>Tor is legal in many countries, but not welcome everywhere.</b> Some block or restrict it. Crimes committed over it are still crimes.</p>
+<p><b>Stay safe.</b> Fake copies and scams are common on the dark web. Get an onion address only from the organisation's own website.</p>
+</section>
+</main>
+<script>
+const L={
+s:{n:"Surface web",c:"var(--s)",r:200,what:"Pages that search engines can find and list. Anyone can open them.",how:"Any ordinary browser and a search engine.",ex:[
+["Wikipedia","Public articles anyone can read and search engines index."],
+["BBC News","Public news pages at bbc.com."],
+["YouTube","Public videos. Your private or watch-history pages are deep web."],
+["Online shops","Product listings are public. Your order history is not."],
+["Gov websites","Public information such as usa.gov."]]},
+d:{n:"Deep web",c:"var(--d)",r:135,what:"Anything online that search engines do not list, usually because it needs a login, a payment or a search on the site itself. You probably use it every day.",how:"An ordinary browser, plus permission: a password, subscription or private link.",ex:[
+["Email inbox","Your messages sit behind your password."],
+["Online banking","Balances and statements are only for account holders."],
+["Medical records","Patient portals show your results to you and your care team."],
+["Paywalled journals","Full articles may need a subscription or library login."],
+["Work intranet","Internal company pages and files for staff only."]]},
+k:{n:"Dark web",c:"var(--k)",r:70,what:"Sites on private overlay networks, such as Tor's .onion services. They hide where the visitor and the server are. It is used for privacy and escaping censorship, and also for crime.",how:"Special software, usually Tor Browser.",ex:[
+["BBC onion site","A copy of BBC News that helps readers where it is censored."],
+["ProPublica","An investigative newsroom that offers its reporting over Tor."],
+["SecureDrop","A system that lets whistleblowers send files to newsrooms such as The Guardian."],
+["Facebook onion","An official Tor address for people whose networks block Facebook."],
+["DuckDuckGo onion","The private search engine's Tor version."],
+["Illegal markets","The harmful side: trade in stolen data, drugs and hacking tools. Police have shut down many, such as Silk Road in 2013."]]}};
+const $=i=>document.getElementById(i),NS="http://www.w3.org/2000/svg";
+let cur="s",sel=0;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+function press(e,f){e.onclick=f;e.onkeydown=v=>{if(v.key==="Enter"||v.key===" "){v.preventDefault();f()}}}
+const svg=$("web");
+svg.innerHTML=`<defs>
+<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ec3f2"/><stop offset="1" stop-color="#cdeffc"/></linearGradient>
+<linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1697b8"/><stop offset="1" stop-color="#14306b"/></linearGradient>
+<linearGradient id="gk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14306b"/><stop offset=".35" stop-color="#170b35"/><stop offset="1" stop-color="#05020e"/></linearGradient></defs>
+<rect class="zone" data-k="s" width="440" height="260" fill="url(#gs)"/>
+<rect class="zone" data-k="d" y="260" width="440" height="260" fill="url(#gd)"/>
+<rect class="zone" data-k="k" y="520" width="440" height="260" fill="url(#gk)"/>
+<g pointer-events="none">
+<circle cx="392" cy="42" r="24" fill="#ffd94a"/>
+<path d="M45 232Q100 150 220 172Q350 145 405 232Z" fill="#e9cf8b"/>
+<path d="M70 215Q130 158 220 180Q320 155 380 215Q300 195 220 205Q140 195 70 215Z" fill="#5fae62"/>
+<path d="M0 245q27-14 55 0t55 0 55 0 55 0 55 0 55 0 55 0 55 0V265H0Z" fill="#1697b8"/>
+<g fill="#ffffff" opacity=".12"><path d="M60 260L30 470H90ZM210 260L190 450H260ZM350 260L350 440H410Z"/></g>
+<g stroke="#2e8f72" stroke-width="6" fill="none" stroke-linecap="round" opacity=".7"><path d="M20 520q-14-30 4-55t0-45M418 520q16-35-2-60t4-55"/></g>
+<path d="M0 525L60 505 120 530 200 508 270 532 350 506 440 528V545L350 525 270 550 200 527 120 548 60 524 0 544Z" fill="#0a1a3d"/>
+<path d="M0 780V720L50 690 95 745 170 715 250 755 330 705 385 735 440 695V780Z" fill="#000"/>
+<g fill="#b77bff" opacity=".7">${[[30,580],[410,590],[130,650],[300,640],[220,745],[60,665],[385,670],[180,580],[265,570]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5"/>`).join("")}</g>
+</g>
+<rect class="glow" id="rs" x="3" y="3" width="434" height="254" rx="14"/><rect class="glow" id="rd" x="3" y="263" width="434" height="254" rx="14"/><rect class="glow" id="rk" x="3" y="523" width="434" height="254" rx="14"/>
+<text class="title" x="16" y="30">☀️ Surface web</text><text class="title" x="16" y="290">🔒 Deep web</text><text class="title" x="16" y="568">🧅 Dark web</text>`;
+svg.querySelectorAll(".zone").forEach(z=>z.onclick=()=>show(z.dataset.k,0));
+const icons={s:["📚","📰","▶️","🛒","🏛️"],d:["✉️","🏦","🩺","🎓","🏢"],k:["📡","🔎","📥","👥","🦆","⚠️"]};
+const pos={s:[[75,85],[220,70],[345,120],[125,175],[285,185]],d:[[85,345],[235,320],[360,365],[135,445],[295,455]],k:[[80,605],[220,625],[360,605],[85,695],[220,700],[355,695]]};
+const labels={k:["BBC","ProPublica","SecureDrop","Facebook","DuckDuckGo","Illegal markets"]};
+const nodes={};
+for(const k in L){nodes[k]=L[k].ex.map((e,i)=>{const[x,y]=pos[k][i];
+const g=el("g",{class:"hit",tabindex:0,role:"button","aria-label":e[0]+", "+L[k].n,style:"--c:"+L[k].c},svg);
+const f=el("g",{class:"bob",style:`animation-delay:-${i*.7}s`},g);
+el("circle",{class:"bub",cx:x,cy:y,r:23},f);el("text",{class:"ic",x:x,y:y+1},f).textContent=icons[k][i];
+el("text",{class:"lb",x:x,y:y+40},f).textContent=labels[k]?labels[k][i]:e[0];press(g,()=>show(k,i));return g})}
+const sub=el("g",{id:"sub","aria-hidden":"true"},svg);
+sub.innerHTML=`<ellipse rx="19" ry="11" fill="#ffc93c"/><rect x="-6" y="-18" width="12" height="9" rx="3" fill="#ffc93c"/><circle cx="-6" r="4" fill="#14306b"/><circle cx="7" r="4" fill="#14306b"/><path d="M18 0l10-8v16Z" fill="#f08a24"/>`;
+for(const k in L){const b=document.createElement("button");b.textContent=L[k].n;b.id="t"+k;b.style.setProperty("--c",L[k].c);b.onclick=()=>{show(k,0);$("r"+k).scrollIntoView({behavior:"smooth",block:"center"})};$("tabs").appendChild(b)}
+function show(k,i){cur=k;sel=i;const l=L[k],box=$("info");box.style.setProperty("--c",l.c);
+box.innerHTML=`<h2>${l.n}</h2><p>${l.what}</p><p><b>How you get there:</b> ${l.how}</p><b>Examples</b><div id="ex"></div><div id="detail"><b>${l.ex[i][0]}</b><br>${l.ex[i][1]}</div>`;
+l.ex.forEach((e,j)=>{const b=document.createElement("button");b.textContent=e[0];b.setAttribute("aria-pressed",j===i);b.onclick=()=>{show(k,j);$("ex").children[j].focus({preventScroll:true})};$("ex").appendChild(b)});
+for(const x in L){$("r"+x).classList.toggle("on",x===k);$("t"+x).setAttribute("aria-pressed",x===k);nodes[x].forEach((g,j)=>g.classList.toggle("sel",x===k&&j===i))}
+const[px,py]=pos[k][i];sub.style.transform=`translate(${px+46}px,${py-6}px)`;}
+const Q=[["Your school's online gradebook","d","It needs a login, so search engines can't list it."],
+["A public recipe blog","s","Anyone can find it through a search engine."],
+["A newsroom's .onion whistleblower page","k",".onion addresses only work over Tor."],
+["A shared document only invited people can open","d","Access is restricted, but it uses the ordinary web."],
+["A company's public home page","s","It is open and searchable."],
+["Facebook's .onion address","k","Same company, but reached through Tor."],
+["Your streaming account's viewing history","d","It is private to your account."]];
+let n=0,score=0;
+function ask(){$("fb").textContent="";$("next").hidden=true;$("q").textContent=`${n+1} of ${Q.length}: ${Q[n][0]}`;$("opts").innerHTML="";
+for(const k in L){const b=document.createElement("button");b.textContent=L[k].n;b.onclick=()=>{const ok=k===Q[n][1];if(ok)score++;[...$("opts").children].forEach(c=>c.disabled=true);b.style.borderColor=ok?"var(--ok)":"var(--no)";
+$("fb").textContent=(ok?"Correct. ":"Not quite, it's the "+L[Q[n][1]].n.toLowerCase()+". ")+Q[n][2];$("next").hidden=false;$("next").textContent=n<Q.length-1?"Next":"See score"};$("opts").appendChild(b)}}
+let done=false;
+$("next").onclick=()=>{if(done){done=false;n=0;score=0;ask();return}if(++n<Q.length)ask();else{done=true;$("q").textContent=`You scored ${score} out of ${Q.length}.`;$("opts").innerHTML="";$("fb").textContent="";$("next").textContent="Play again"}};
+show("s",0);ask();
+</script>
+</body>
+</html>
